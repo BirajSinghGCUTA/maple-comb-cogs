@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Maple Comb — COGS Calculator</title>
+<style>
+  :root {
+    --ground: #FAF7F2;
+    --card: #FFFFFF;
+    --ink: #2B1D14;
+    --ink-2: #6B5A4C;
+    --ink-3: #9C8B7B;
+    --line: #E7DFD3;
+    --line-2: #D8CCBB;
+    --accent: #B06F1A;
+    --accent-ink: #8A5510;
+    --banner-recipes: #B06F1A;
+    --banner-time: #2E7D46;
+    --banner-pkg: #C25E00;
+    --banner-product: #5C3A21;
+    --banner-ink: #FFF9F0;
+    --seg-comb: #B8720F;
+    --seg-enrobe: #8F5522;
+    --seg-labor: #2E8A4F;
+    --seg-pkgmat: #B3472A;
+    --seg-pkglab: #7757A8;
+    --good: #2E7D46;
+    --bad: #B3472A;
+    --input-bg: #FFFDF9;
+    --shadow: 0 1px 3px rgba(43,29,20,.07), 0 4px 14px rgba(43,29,20,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #1A120C;
+      --card: #241A12;
+      --ink: #F2E9DD;
+      --ink-2: #C4B4A2;
+      --ink-3: #8F7E6C;
+      --line: #3A2D20;
+      --line-2: #4A3A2A;
+      --accent: #D89A3E;
+      --accent-ink: #E8B868;
+      --banner-recipes: #8A5510;
+      --banner-time: #245F37;
+      --banner-pkg: #964900;
+      --banner-product: #48301C;
+      --banner-ink: #F7EBDA;
+      --seg-comb: #C07A12;
+      --seg-enrobe: #A8683A;
+      --seg-labor: #4FA36E;
+      --seg-pkgmat: #CC6A4A;
+      --seg-pkglab: #9B7FC4;
+      --good: #5FB37F;
+      --bad: #D97B5F;
+      --input-bg: #2B2016;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #1A120C; --card: #241A12; --ink: #F2E9DD; --ink-2: #C4B4A2; --ink-3: #8F7E6C;
+    --line: #3A2D20; --line-2: #4A3A2A; --accent: #D89A3E; --accent-ink: #E8B868;
+    --banner-recipes: #8A5510; --banner-time: #245F37; --banner-pkg: #964900; --banner-product: #48301C;
+    --banner-ink: #F7EBDA;
+    --seg-comb: #C07A12; --seg-enrobe: #A8683A; --seg-labor: #4FA36E; --seg-pkgmat: #CC6A4A; --seg-pkglab: #9B7FC4;
+    --good: #5FB37F; --bad: #D97B5F; --input-bg: #2B2016;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
+  :root[data-theme="light"] {
+    --ground: #FAF7F2; --card: #FFFFFF; --ink: #2B1D14; --ink-2: #6B5A4C; --ink-3: #9C8B7B;
+    --line: #E7DFD3; --line-2: #D8CCBB; --accent: #B06F1A; --accent-ink: #8A5510;
+    --banner-recipes: #B06F1A; --banner-time: #2E7D46; --banner-pkg: #C25E00; --banner-product: #5C3A21;
+    --banner-ink: #FFF9F0;
+    --seg-comb: #B8720F; --seg-enrobe: #8F5522; --seg-labor: #2E8A4F; --seg-pkgmat: #B3472A; --seg-pkglab: #7757A8;
+    --good: #2E7D46; --bad: #B3472A; --input-bg: #FFFDF9;
+    --shadow: 0 1px 3px rgba(43,29,20,.07), 0 4px 14px rgba(43,29,20,.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1, h2, .display { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .num, td.n, .seg-val, input[type=number] { font-variant-numeric: tabular-nums; }
+
+  /* ============ HERO ============ */
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px;
+    padding-bottom: 22px; border-bottom: 2px solid var(--line-2); margin-bottom: 26px;
+  }
+  .hero-left { flex: 1 1 340px; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: .14em; font-size: 11.5px;
+    color: var(--accent-ink); font-weight: 600; margin-bottom: 6px;
+  }
+  h1 { font-size: 34px; margin: 0 0 4px; line-height: 1.15; text-wrap: balance; font-weight: 600; }
+  .sub { color: var(--ink-2); font-size: 14px; max-width: 46ch; }
+  .hero-right { display: flex; align-items: flex-end; gap: 16px; }
+  .hero-stat { text-align: right; }
+  .hero-stat .lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); font-weight: 600; }
+  .hero-stat .val { font-size: 44px; font-weight: 650; line-height: 1.05; letter-spacing: -.01em; }
+  .hero-stat .per { font-size: 13px; color: var(--ink-2); }
+
+  #resetBtn {
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--accent-ink); background: transparent;
+    border: 1.5px solid var(--accent); border-radius: 6px;
+    padding: 9px 14px; cursor: pointer; letter-spacing: .02em;
+    transition: background .15s;
+  }
+  #resetBtn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  #resetBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #resetBtn:disabled { opacity: .45; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .statrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 30px; }
+  .tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .tile .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); font-weight: 600; }
+  .tile .val { font-size: 21px; font-weight: 650; margin-top: 2px; }
+  .tile .note { font-size: 12px; color: var(--ink-2); }
+
+  /* ============ SECTIONS ============ */
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 22px; overflow: hidden; }
+  .banner {
+    color: var(--banner-ink); padding: 9px 18px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  .banner h2 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+  .banner .btag { font-size: 12px; opacity: .92; }
+  .b-recipes { background: var(--banner-recipes); }
+  .b-time    { background: var(--banner-time); }
+  .b-pkg     { background: var(--banner-pkg); }
+  .b-product { background: var(--banner-product); }
+  .inner { padding: 16px 18px 18px; }
+  .explain { font-size: 13.5px; color: var(--ink-2); margin: 0 0 14px; max-width: 68ch; }
+
+  .twocol { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 640px) { .twocol { grid-template-columns: minmax(0,1fr) 240px; } }
+
+  .tblwrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-weight: 600; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line-2); }
+  th.n, td.n { text-align: right; }
+  td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  tr.total td { border-top: 2px solid var(--line-2); font-weight: 650; border-bottom: none; }
+  .dim { color: var(--ink-3); }
+
+  /* inputs */
+  .controls { display: flex; flex-direction: column; gap: 10px; }
+  .controls h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); margin: 0 0 2px; font-weight: 650; }
+  .ctl { display: flex; align-items: center; gap: 8px; }
+  .ctl label { flex: 1; font-size: 13px; color: var(--ink-2); }
+  .ctl input {
+    width: 86px; padding: 6px 8px; font-size: 13.5px; text-align: right;
+    color: var(--ink); background: var(--input-bg);
+    border: 1.5px solid var(--line-2); border-radius: 6px;
+  }
+  .ctl input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .ctl .unit { font-size: 12px; color: var(--ink-3); width: 42px; }
+  .ctl.changed label::after { content: " ●"; color: var(--accent); font-size: 10px; }
+
+  .flow {
+    text-align: center; font-size: 13px; color: var(--ink-2); margin: -6px 0 16px;
+  }
+  .flow .arrow { font-size: 16px; color: var(--accent); }
+
+  /* ============ COMPOSITION BAR ============ */
+  .bar { display: flex; height: 44px; border-radius: 6px; overflow: hidden; background: var(--ground); gap: 2px; margin: 14px 0 10px; }
+  .seg { position: relative; min-width: 3px; transition: filter .15s; }
+  .seg:hover { filter: brightness(1.13); }
+  .s-comb   { background: var(--seg-comb); }
+  .s-enrobe { background: var(--seg-enrobe); }
+  .s-labor  { background: var(--seg-labor); }
+  .s-pkgmat { background: var(--seg-pkgmat); }
+  .s-pkglab { background: var(--seg-pkglab); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; margin-bottom: 4px; }
+  .lg { display: flex; align-items: center; gap: 7px; }
+  .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .lg .seg-val { font-weight: 650; }
+  .lg .pct { color: var(--ink-3); font-size: 12px; }
+
+  #tip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--ink); color: var(--ground); font-size: 12.5px;
+    padding: 6px 10px; border-radius: 6px; white-space: nowrap;
+  }
+
+  .marginline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line-2); }
+  .marginline .ctl input { width: 96px; }
+  .m-out { font-size: 15px; }
+  .m-out b { font-size: 18px; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+
+  .foot { font-size: 12.5px; color: var(--ink-3); margin-top: 26px; max-width: 72ch; }
+  .foot p { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">Farmhouse Chocolates · SKU 121 (pending) · July 2026</div>
+      <h1>Maple Comb — Cost of Goods</h1>
+      <div class="sub">Dark-enrobed maple sponge candy, costed per tray and per 5&nbsp;oz pack.
+      Edit any amber-bordered value to test a scenario — every figure recalculates.</div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat">
+        <div class="lbl">Total COGS</div>
+        <div class="val num" id="heroCogs">$0.00</div>
+        <div class="per">per pack — <span id="heroPackDesc">⅓ of a tray</span></div>
+      </div>
+      <button id="resetBtn" title="Restore the live sheet values">Reset to live values</button>
+    </div>
+  </div>
+
+  <div class="statrow">
+    <div class="tile"><div class="lbl">Tray cost (mat + labor)</div><div class="val num" id="tTray">—</div><div class="note">before packaging</div></div>
+    <div class="tile"><div class="lbl">Finished tray weight</div><div class="val num" id="tWeight">—</div><div class="note">comb 272.2 g + chocolate</div></div>
+    <div class="tile"><div class="lbl">Packs per tray</div><div class="val num" id="tPacks">—</div><div class="note" id="tPackNote">≈129 g each</div></div>
+    <div class="tile"><div class="lbl">Packaging per pack</div><div class="val num" id="tPkg">—</div><div class="note">material + labor</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section>
+    <div class="banner b-recipes"><h2>1 · Maple Comb — base recipe</h2><span class="btag">makes 1 tray · <span id="combMinTag">10</span> min</span></div>
+    <div class="inner twocol">
+      <div>
+        <p class="explain">The comb batch itself. Water and the syrup's own moisture boil off at the hard-crack
+        stage, so a tray of raw ingredients finishes at ≈272 g of candy — but the cost is what goes <em>in</em>.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Ingredient</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Granulated Sugar</td><td class="n">200 g</td><td class="n dim">$0.0021/g</td><td class="n">$0.4200</td></tr>
+            <tr><td>Silloway Maple Syrup</td><td class="n">107 g</td><td class="n dim" id="syrupPerG">$0.00993/g</td><td class="n" id="syrupCost">$1.0625</td></tr>
+            <tr><td>Water</td><td class="n">0.333 c</td><td class="n dim">$0</td><td class="n">$0.0000</td></tr>
+            <tr><td>Baking Soda</td><td class="n">11.5 g</td><td class="n dim" id="sodaPerG">$0.0035/g</td><td class="n" id="sodaCost">$0.0403</td></tr>
+            <tr class="total"><td colspan="3">Comb material, per tray</td><td class="n" id="combMat">$1.5228</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="controls">
+        <h3>Assumptions</h3>
+        <div class="ctl" data-key="syrupGal"><label for="in-syrupGal">Silloway syrup</label><input id="in-syrupGal" type="number" step="1" min="0"><span class="unit">$/gal</span></div>
+        <div class="ctl" data-key="sodaLb"><label for="in-sodaLb">Baking soda</label><input id="in-sodaLb" type="number" step="0.01" min="0"><span class="unit">$/lb</span></div>
+        <div class="ctl" data-key="combMin"><label for="in-combMin">Comb time</label><input id="in-combMin" type="number" step="1" min="0"><span class="unit">min</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section>
+    <div class="banner b-recipes"><h2>2 · Maple Comb Enrobe — dark chocolate coat</h2><span class="btag">per tray · <span id="enrobeMinTag">10</span> min</span></div>
+    <div class="inner twocol">
+      <div>
+        <p class="explain">How much chocolate a tray absorbs was <strong>measured, not estimated</strong>:
+        three trays were weighed before and after enrobing — +112.5 g, +125.5 g and +108.5 g —
+        averaging <strong>115.5 g of dark blend per tray</strong>. The blend is the house dark-enrobe recipe, scaled.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Ingredient</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Cost</th></tr></thead>
+          <tbody>
+            <tr><td>70% Dark Chocolate</td><td class="n" id="q70">51.6 g</td><td class="n dim">$0.0132/g</td><td class="n" id="c70">$0.6810</td></tr>
+            <tr><td>71% Dark Couverture</td><td class="n" id="q71">51.6 g</td><td class="n dim">$0.0315/g</td><td class="n" id="c71">$1.6251</td></tr>
+            <tr><td>Cocoa Butter</td><td class="n" id="qcb">11.3 g</td><td class="n dim">$0.0400/g</td><td class="n" id="ccb">$0.4512</td></tr>
+            <tr><td>Silk</td><td class="n" id="qsk">1.0 g</td><td class="n dim">$0.0401/g</td><td class="n" id="csk">$0.0409</td></tr>
+            <tr class="total"><td colspan="3">Enrobe material, per tray</td><td class="n" id="enrobeMat">$2.7982</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="controls">
+        <h3>Assumptions</h3>
+        <div class="ctl" data-key="chocG"><label for="in-chocG">Chocolate per tray</label><input id="in-chocG" type="number" step="0.5" min="0"><span class="unit">g</span></div>
+        <div class="ctl" data-key="enrobeMin"><label for="in-enrobeMin">Enrobe time</label><input id="in-enrobeMin" type="number" step="1" min="0"><span class="unit">min</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section>
+    <div class="banner b-time"><h2>3 · Production labor</h2><span class="btag">time × rate</span></div>
+    <div class="inner twocol">
+      <div>
+        <p class="explain">Both steps together take <strong><span id="totMin">20</span> minutes per tray</strong>.
+        At the production rate that is <span id="ratePerMin">$0.50</span>/minute.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Step</th><th class="n">Min/tray</th><th class="n">Labor</th></tr></thead>
+          <tbody>
+            <tr><td>Maple Comb (base)</td><td class="n" id="lb1m">10</td><td class="n" id="lb1c">$5.00</td></tr>
+            <tr><td>Maple Comb Enrobe</td><td class="n" id="lb2m">10</td><td class="n" id="lb2c">$5.00</td></tr>
+            <tr class="total"><td>Production labor, per tray</td><td class="n" id="lbTm">20</td><td class="n" id="prodLabor">$10.00</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="controls">
+        <h3>Rates</h3>
+        <div class="ctl" data-key="prodRate"><label for="in-prodRate">Production labor</label><input id="in-prodRate" type="number" step="0.5" min="0"><span class="unit">$/hr</span></div>
+        <div class="ctl" data-key="pkgRate"><label for="in-pkgRate">Packaging labor</label><input id="in-pkgRate" type="number" step="0.5" min="0"><span class="unit">$/hr</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section>
+    <div class="banner b-pkg"><h2>4 · Tray → packs</h2><span class="btag">1 tray = 3 packs</span></div>
+    <div class="inner twocol">
+      <div>
+        <p class="explain">Each tray is simply divided into <strong>3 packs</strong> — no per-pack weighing.
+        A finished tray (272.2 g of comb + the chocolate) works out to roughly
+        <span id="pk2">129</span> g (<span id="pk1">4.6</span> oz) per pack.</p>
+        <div class="flow">
+          <span class="num"><b id="fw1">387.7 g</b> finished tray</span>
+          <span class="arrow"> ÷ </span>
+          <span class="num"><b id="fw3">3</b> packs</span>
+          <span class="arrow"> = </span>
+          <span class="num"><b id="fw2">129.2 g</b> per pack</span>
+        </div>
+        <p class="explain dim" style="font-size:12.5px">Sample trays: 374 g, 408.5 g, 380.5 g finished (265.5 / 283 / 268 g before enrobing).
+        Tray-to-tray spread is normal hand-measuring variance; every tray still yields 3 packs.</p>
+      </div>
+      <div class="controls">
+        <h3>Yield</h3>
+        <div class="ctl" data-key="packsPer"><label for="in-packsPer">Packs per tray</label><input id="in-packsPer" type="number" step="1" min="1"><span class="unit">packs</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section>
+    <div class="banner b-pkg"><h2>5 · Packaging</h2><span class="btag">per pack</span></div>
+    <div class="inner twocol">
+      <div>
+        <p class="explain">Packaging is per <em>pack</em>, not per tray: a <span id="pb1">60</span>-minute packaging batch
+        finishes <span id="pb2">40</span> packs → <span id="pb3">1.50</span> min each.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Component</th><th class="n"></th><th class="n">Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Package material</td><td class="n dim"></td><td class="n" id="pkgMatC">$1.35</td></tr>
+            <tr><td>Packaging labor</td><td class="n dim" id="pkgLabD">1.50 min × $0.3667</td><td class="n" id="pkgLabC">$0.55</td></tr>
+            <tr class="total"><td colspan="2">Packaging, per pack</td><td class="n" id="pkgTot">$1.90</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="controls">
+        <h3>Assumptions</h3>
+        <div class="ctl" data-key="pkgMat"><label for="in-pkgMat">Package material</label><input id="in-pkgMat" type="number" step="0.05" min="0"><span class="unit">$/pack</span></div>
+        <div class="ctl" data-key="pkgBatchMin"><label for="in-pkgBatchMin">Batch time</label><input id="in-pkgBatchMin" type="number" step="5" min="0"><span class="unit">min</span></div>
+        <div class="ctl" data-key="pkgBatchUnits"><label for="in-pkgBatchUnits">Packs per batch</label><input id="in-pkgBatchUnits" type="number" step="1" min="1"><span class="unit">packs</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOTAL -->
+  <section>
+    <div class="banner b-product"><h2>Total — COGS per pack</h2><span class="btag">what one 5 oz pack costs to make</span></div>
+    <div class="inner">
+      <div class="legend" id="legend"></div>
+      <div class="bar" id="bar" role="img" aria-label="Cost composition of one pack"></div>
+      <div class="tblwrap">
+      <table>
+        <thead><tr><th>Component</th><th class="n">Per tray</th><th class="n">Per pack</th><th class="n">Share</th></tr></thead>
+        <tbody id="totalRows"></tbody>
+      </table>
+      </div>
+      <div class="marginline">
+        <div class="ctl" data-key="wholesale" style="flex:none">
+          <label for="in-wholesale" style="flex:none"><b>Wholesale price</b></label>
+          <input id="in-wholesale" type="number" step="0.25" min="0" placeholder="not set">
+          <span class="unit">$/pack</span>
+        </div>
+        <div class="m-out" id="marginOut">Set a wholesale price to see margin — SKU 121 pricing is still pending.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <p><b>Sources.</b> Live values match the backend DB and the COGS sheet's Constants tab (Jul 10, 2026):
+    Silloway syrup $50/gal ($0.00993/g), baking soda $1.59/lb, chocolate 115.5 g/tray (3-tray weigh-in),
+    10 + 10 min production, $30/$22 labor, packaging $1.35 + 60 min/40 packs.</p>
+    <p><b>Note.</b> The sheet's Maple tab currently prices the <em>tray</em> as the unit and applies packaging once per tray
+    (row total $16.22). This page divides each tray into 3 packs and adds packaging per pack —
+    the number wholesale pricing should be set against.</p>
+  </div>
+</div>
+<div id="tip"></div>
+
+<script>
+(function () {
+  var DEF = {
+    syrupGal: 50, sodaLb: 1.59, chocG: 115.5, combMin: 10, enrobeMin: 10,
+    prodRate: 30, pkgRate: 22, packsPer: 3, pkgMat: 1.35, pkgBatchMin: 60, pkgBatchUnits: 40,
+    wholesale: ''
+  };
+  var GAL_G = 5035, LB_G = 453.592, OZ_G = 28.3495;
+  var SUGAR = 200 * 0.0021, SYRUP_G = 107, SODA_G = 11.5, COMB_BARE_G = 272.17;
+  // enrobe blend: qty per 115.5 g, price per g
+  var BLEND = [
+    { name: '70% Dark Chocolate', q: 51.59, p: 0.0132, qEl: 'q70', cEl: 'c70' },
+    { name: '71% Dark Couverture', q: 51.59, p: 0.0315, qEl: 'q71', cEl: 'c71' },
+    { name: 'Cocoa Butter', q: 11.28, p: 0.0400, qEl: 'qcb', cEl: 'ccb' },
+    { name: 'Silk', q: 1.02, p: 0.0401, qEl: 'qsk', cEl: 'csk' }
+  ];
+  var state = {};
+  var $ = function (id) { return document.getElementById(id); };
+  var usd = function (v, d) { return '$' + v.toFixed(d === undefined ? 2 : d); };
+
+  function readInputs() {
+    Object.keys(DEF).forEach(function (k) {
+      var el = $('in-' + k);
+      if (k === 'wholesale') { state.wholesale = el.value === '' ? null : Math.max(0, +el.value || 0); return; }
+      var v = parseFloat(el.value);
+      state[k] = (isNaN(v) || v < 0) ? DEF[k] : v;
+      if (k === 'pkgBatchUnits' && state[k] < 1) state[k] = 1;
+      if (k === 'packsPer' && state[k] < 1) state[k] = DEF.packsPer;
+      var ctl = el.closest('.ctl');
+      var changed = (k === 'wholesale') ? false : Math.abs(state[k] - DEF[k]) > 1e-9;
+      ctl.classList.toggle('changed', changed);
+    });
+  }
+
+  function recalc() {
+    readInputs();
+    var s = state;
+    var syrupPerG = s.syrupGal / GAL_G;
+    var sodaPerG = s.sodaLb / LB_G;
+    var syrupCost = SYRUP_G * syrupPerG;
+    var sodaCost = SODA_G * sodaPerG;
+    var combMat = SUGAR + syrupCost + sodaCost;
+
+    var scale = s.chocG / 115.5;
+    var enrobeMat = 0;
+    BLEND.forEach(function (b) {
+      var q = b.q * scale, c = q * b.p; enrobeMat += c;
+      $(b.qEl).textContent = q.toFixed(1) + ' g';
+      $(b.cEl).textContent = usd(c, 4);
+    });
+
+    var perMin = s.prodRate / 60;
+    var lb1 = s.combMin * perMin, lb2 = s.enrobeMin * perMin, prodLabor = lb1 + lb2;
+    var trayCost = combMat + enrobeMat + prodLabor;
+
+    var finishedG = COMB_BARE_G + s.chocG;
+    var packs = s.packsPer;
+    var packG = finishedG / packs;
+
+    var pkgMinPer = s.pkgBatchMin / s.pkgBatchUnits;
+    var pkgLab = pkgMinPer * (s.pkgRate / 60);
+    var pkgTot = s.pkgMat + pkgLab;
+    var packCogs = trayCost / packs + pkgTot;
+
+    // step 1
+    $('syrupPerG').textContent = usd(syrupPerG, 5) + '/g';
+    $('sodaPerG').textContent = usd(sodaPerG, 4) + '/g';
+    $('syrupCost').textContent = usd(syrupCost, 4);
+    $('sodaCost').textContent = usd(sodaCost, 4);
+    $('combMat').textContent = usd(combMat, 4);
+    $('combMinTag').textContent = s.combMin;
+    // step 2
+    $('enrobeMat').textContent = usd(enrobeMat, 4);
+    $('enrobeMinTag').textContent = s.enrobeMin;
+    // step 3
+    $('totMin').textContent = (s.combMin + s.enrobeMin);
+    $('ratePerMin').textContent = usd(perMin, 2);
+    $('lb1m').textContent = s.combMin; $('lb2m').textContent = s.enrobeMin;
+    $('lb1c').textContent = usd(lb1); $('lb2c').textContent = usd(lb2);
+    $('lbTm').textContent = (s.combMin + s.enrobeMin);
+    $('prodLabor').textContent = usd(prodLabor);
+    // step 4
+    $('pk1').textContent = (packG / OZ_G).toFixed(1); $('pk2').textContent = packG.toFixed(0);
+    $('fw1').textContent = finishedG.toFixed(1) + ' g';
+    $('fw2').textContent = packG.toFixed(1) + ' g';
+    $('fw3').textContent = packs;
+    // step 5
+    $('pb1').textContent = s.pkgBatchMin; $('pb2').textContent = s.pkgBatchUnits;
+    $('pb3').textContent = pkgMinPer.toFixed(2);
+    $('pkgMatC').textContent = usd(s.pkgMat);
+    $('pkgLabD').textContent = pkgMinPer.toFixed(2) + ' min × ' + usd(s.pkgRate / 60, 4);
+    $('pkgLabC').textContent = usd(pkgLab);
+    $('pkgTot').textContent = usd(pkgTot);
+    // tiles + hero
+    $('heroCogs').textContent = usd(packCogs);
+    $('heroPackDesc').textContent = packs === 3 ? '⅓ of a tray' : '1/' + packs + ' of a tray';
+    $('tTray').textContent = usd(trayCost);
+    $('tWeight').textContent = finishedG.toFixed(1) + ' g';
+    $('tPacks').textContent = packs;
+    $('tPackNote').textContent = '≈' + packG.toFixed(0) + ' g (' + (packG / OZ_G).toFixed(1) + ' oz) each';
+    $('tPkg').textContent = usd(pkgTot);
+
+    // composition
+    var segs = [
+      { key: 'comb',   name: 'Comb material',    tray: combMat,   pack: combMat / packs,   cls: 's-comb',   sw: 'var(--seg-comb)' },
+      { key: 'enrobe', name: 'Chocolate (enrobe)',tray: enrobeMat, pack: enrobeMat / packs, cls: 's-enrobe', sw: 'var(--seg-enrobe)' },
+      { key: 'labor',  name: 'Production labor', tray: prodLabor, pack: prodLabor / packs, cls: 's-labor',  sw: 'var(--seg-labor)' },
+      { key: 'pkgmat', name: 'Package material', tray: null,      pack: s.pkgMat,          cls: 's-pkgmat', sw: 'var(--seg-pkgmat)' },
+      { key: 'pkglab', name: 'Packaging labor',  tray: null,      pack: pkgLab,            cls: 's-pkglab', sw: 'var(--seg-pkglab)' }
+    ];
+    var bar = $('bar'), leg = $('legend'), rows = $('totalRows');
+    bar.innerHTML = ''; leg.innerHTML = ''; rows.innerHTML = '';
+    segs.forEach(function (g) {
+      var pct = packCogs > 0 ? g.pack / packCogs * 100 : 0;
+      var d = document.createElement('div');
+      d.className = 'seg ' + g.cls;
+      d.style.width = pct + '%';
+      d.setAttribute('data-tip', g.name + ': ' + usd(g.pack) + ' (' + pct.toFixed(0) + '%)');
+      bar.appendChild(d);
+      var l = document.createElement('span');
+      l.className = 'lg';
+      l.innerHTML = '<span class="sw" style="background:' + g.sw + '"></span>' + g.name +
+        ' <span class="seg-val">' + usd(g.pack) + '</span> <span class="pct">' + pct.toFixed(0) + '%</span>';
+      leg.appendChild(l);
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><span class="sw" style="background:' + g.sw + ';display:inline-block;vertical-align:-1px;margin-right:7px"></span>' + g.name + '</td>' +
+        '<td class="n dim">' + (g.tray === null ? '—' : usd(g.tray, 4)) + '</td>' +
+        '<td class="n">' + usd(g.pack, 4) + '</td>' +
+        '<td class="n dim">' + pct.toFixed(1) + '%</td>';
+      rows.appendChild(tr);
+    });
+    var trTot = document.createElement('tr');
+    trTot.className = 'total';
+    trTot.innerHTML = '<td>TOTAL COGS</td><td class="n dim">' + usd(trayCost, 2) + ' + pkg</td><td class="n">' + usd(packCogs) + '</td><td class="n dim">100%</td>';
+    rows.appendChild(trTot);
+
+    // margin
+    var mo = $('marginOut');
+    if (s.wholesale === null) {
+      mo.className = 'm-out';
+      mo.textContent = 'Set a wholesale price to see margin — SKU 121 pricing is still pending.';
+    } else {
+      var m = s.wholesale - packCogs;
+      var mp = s.wholesale > 0 ? m / s.wholesale * 100 : 0;
+      mo.className = 'm-out ' + (m >= 0 ? 'pos' : 'neg');
+      mo.innerHTML = 'Margin: <b class="num">' + usd(m) + '</b> per pack (' + mp.toFixed(1) + '% of wholesale)';
+    }
+
+    // reset button state
+    var dirty = document.querySelectorAll('.ctl.changed').length > 0 || s.wholesale !== null;
+    $('resetBtn').disabled = !dirty;
+  }
+
+  function reset() {
+    Object.keys(DEF).forEach(function (k) {
+      $('in-' + k).value = (k === 'wholesale') ? '' : DEF[k];
+    });
+    recalc();
+  }
+
+  // tooltip for bar segments
+  var tip = $('tip');
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest ? e.target.closest('.seg') : null;
+    if (t && t.getAttribute('data-tip')) {
+      tip.textContent = t.getAttribute('data-tip');
+      tip.style.display = 'block';
+      tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + 'px';
+      tip.style.top = (e.clientY - 34) + 'px';
+    } else tip.style.display = 'none';
+  });
+
+  Object.keys(DEF).forEach(function (k) {
+    $('in-' + k).addEventListener('input', recalc);
+  });
+  $('resetBtn').addEventListener('click', reset);
+  reset();
+})();
+</script>
+
+</body>
+</html>
